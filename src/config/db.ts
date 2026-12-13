@@ -1,13 +1,23 @@
 import { Pool, PoolClient } from "pg";
 import { env } from "./env";
 
-const useSsl = !/localhost|127\.0\.0\.1/.test(env.databaseUrl);
+// builds pool settings and skips strict ssl checks on hosted databases
+function poolConfig() {
+  const local = /localhost|127\.0\.0\.1/.test(env.databaseUrl);
+  if (local) {
+    return { connectionString: env.databaseUrl, max: 10 };
+  }
 
-export const pool = new Pool({
-  connectionString: env.databaseUrl,
-  max: 10,
-  ssl: useSsl ? { rejectUnauthorized: false } : undefined,
-});
+  const url = new URL(env.databaseUrl);
+  url.searchParams.delete("sslmode");
+  return {
+    connectionString: url.toString(),
+    max: 10,
+    ssl: { rejectUnauthorized: false },
+  };
+}
+
+export const pool = new Pool(poolConfig());
 
 // runs queries on one connection and rolls back on failure
 export async function withTx<T>(run: (client: PoolClient) => Promise<T>) {
