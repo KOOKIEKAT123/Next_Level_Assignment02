@@ -4,7 +4,7 @@ API for community events and ticket booking. Organizers publish events. Attendee
 
 ## Live URL
 
-
+https://next-level-assignment02.vercel.app/
 
 ## Interview video
 
